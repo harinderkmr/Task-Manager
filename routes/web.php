@@ -62,7 +62,7 @@ Route::post('/email/verification-notification', function (Request $request) {
 Route::middleware('auth')->group(function () {
 
     // Dashboard
-    Route::get('/dashboard', function() {
+    Route::get('/dashboard', function () {
         return auth()->user()->role == 'admin'
             ? redirect()->route('admin.dashboard')
             : redirect()->route('employee.dashboard');
@@ -76,23 +76,27 @@ Route::middleware('auth')->group(function () {
 
     // Admin-only routes
     Route::middleware('role:admin')->group(function () {
-        Route::get('/projects', [ProjectController::class,'index'])->name('projects.index');
-        Route::post('/projects', [ProjectController::class,'store'])->name('projects.store');
+        // 14-05-2026
+        Route::get('/admin/users/create', [AuthController::class, 'createUser'])->name('admin.users.create');
+        Route::post('/admin/users/store', [AuthController::class, 'storeUser'])->name('admin.users.store');
+
+        Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+        Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
         Route::get('/tasks/status/{status}', [TaskController::class, 'indexByStatus'])->name('tasks.status');
 
-        Route::get('/tasks', [TaskController::class,'index'])->name('tasks.index');
-        Route::get('/tasks/create', [TaskController::class,'create'])->name('tasks.create');
-        Route::post('/tasks', [TaskController::class,'store'])->name('tasks.store');
+        Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+        Route::get('/tasks/create', [TaskController::class, 'create'])->name('tasks.create');
+        Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 
-        Route::post('/tasks/{task}/review', [TaskController::class,'review'])->name('tasks.review');
+        Route::post('/tasks/{task}/review', [TaskController::class, 'review'])->name('tasks.review');
 
-        Route::get('/admin/reports', [ReportController::class,'adminReport'])->name('admin.report');
+        Route::get('/admin/reports', [ReportController::class, 'adminReport'])->name('admin.report');
         Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
         Route::get('tasks/{id}', [App\Http\Controllers\TaskController::class, 'show2'])->name('tasks.show2');
 
-         Route::get('/admin/users', [AuthController::class, 'index'])->name('admin.users.index');
-    Route::post('/admin/users/{id}/status', [AuthController::class, 'updateStatus'])->name('admin.users.updateStatus');
-    Route::get('/admin/users/{id}', [AuthController::class, 'show'])->name('admin.users.show');
+        Route::get('/admin/users', [AuthController::class, 'index'])->name('admin.users.index');
+        Route::post('/admin/users/{id}/status', [AuthController::class, 'updateStatus'])->name('admin.users.updateStatus');
+        Route::get('/admin/users/{id}', [AuthController::class, 'show'])->name('admin.users.show');
 
 
 
@@ -102,11 +106,11 @@ Route::middleware('auth')->group(function () {
 
     // Employee-only routes
     Route::middleware('role:employee')->group(function () {
-        Route::get('/my-tasks', [TaskController::class,'myTasks'])->name('tasks.my');
-        Route::post('/tasks/{task}/start', [TaskController::class,'start'])->name('tasks.start');
-        Route::post('/tasks/{task}/complete', [TaskController::class,'complete'])->name('tasks.complete');
-        Route::get('/employee/tasks/{task}', [TaskController::class,'show'])->name('employee.tasks.show');
-        Route::get('/my-report', [ReportController::class,'employeeReport'])->name('employee.report');
+        Route::get('/my-tasks', [TaskController::class, 'myTasks'])->name('tasks.my');
+        Route::post('/tasks/{task}/start', [TaskController::class, 'start'])->name('tasks.start');
+        Route::post('/tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
+        Route::get('/employee/tasks/{task}', [TaskController::class, 'show'])->name('employee.tasks.show');
+        Route::get('/my-report', [ReportController::class, 'employeeReport'])->name('employee.report');
     });
 
 });
