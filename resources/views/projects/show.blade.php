@@ -36,11 +36,10 @@
 
                 {{-- Task Info --}}
                 <div class="row gy-4 mb-4">
-
                     <div class="col-md-6">
                         <small class="text-muted d-block">Project</small>
                         <div class="fw-semibold">
-                            {{ $task->project->title ?? 'N/A' }}
+                            {{ $task->project->title ?? $task->project->name ?? 'N/A' }}
                         </div>
                     </div>
 
@@ -112,7 +111,8 @@
                     <h5 class="fw-bold mb-3">Comments</h5>
 
                     {{-- Comment Form --}}
-                    <form action="#" method="POST" enctype="multipart/form-data">
+                    <form action="{{ route('tasks.comments.store', $task->id) }}" method="POST"
+                        enctype="multipart/form-data">
                         @csrf
 
                         <div class="mb-3">
@@ -131,7 +131,7 @@
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" checked>
+                                <input class="form-check-input" type="checkbox" name="is_team_only" value="1">
 
                                 <label class="form-check-label small text-muted">
                                     Hide from client (team-only comment)
@@ -147,31 +147,54 @@
                     </form>
 
                     {{-- Comment Card --}}
-                    <div class="border rounded-4 p-4 mt-4 bg-light">
+                    {{-- Comment Cards --}}
+                    <div class="mt-4">
+                        @foreach($task->comments as $comment)
+                            <div class="border rounded-4 p-4 mt-4 bg-light">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <span class="fw-bold">{{ $comment->user->name }}</span>
 
-                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                        @if($comment->user->role == 'admin')
+                                            <span class="badge bg-primary ms-1">Admin</span>
+                                        @endif
 
-                            <div>
-                                <span class="fw-bold">
-                                    {{ $task->employee->name ?? 'User' }}
-                                </span>
+                                        @if($comment->is_team_only)
+                                            <span class="badge bg-warning text-dark ms-2">Team Only</span>
+                                        @endif
+                                    </div>
 
-                                <span class="badge bg-warning text-dark ms-2">
-                                    Team Only
-                                </span>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <small class="text-muted">{{ $comment->created_at->diffForHumans() }}</small>
+
+                                        <!-- Delete Form -->
+                                        <form action="{{ route('comments.destroy', $comment->id) }}" method="POST"
+                                            onsubmit="return confirm('Delete this comment?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1"
+                                                title="Delete">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <p class="mb-0">{{ $comment->comment }}</p>
+                                {{-- Show Attachment Link if it exists --}}
+                                @if($comment->attachment)
+                                    <div class="mt-2">
+                                        <a href="{{ asset('storage/' . $comment->attachment) }}" target="_blank"
+                                            class="btn btn-sm btn-outline-secondary rounded-pill">
+                                            <i class="bi bi-paperclip"></i> View Attachment
+                                        </a>
+                                    </div>
+                                @endif
+
                             </div>
-
-                            <small class="text-muted">
-                                4 hours ago
-                            </small>
-
-                        </div>
-
-                        <p class="mb-0">
-                            Thanks
-                        </p>
-
+                        @endforeach
                     </div>
+
+
 
                 </div>
 

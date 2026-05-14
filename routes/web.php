@@ -61,6 +61,11 @@ Route::post('/email/verification-notification', function (Request $request) {
 
 Route::middleware('auth')->group(function () {
 
+    // 14-05-2026Add it here so BOTH Admin and Employee can access it!
+    Route::post('/tasks/{task}/comments', [App\Http\Controllers\TaskController::class, 'storeComment'])->name('tasks.comments.store');
+
+    Route::delete('/comments/{comment}', [App\Http\Controllers\TaskController::class, 'destroyComment'])->name('comments.destroy');
+
     // Dashboard
     Route::get('/dashboard', function () {
         return auth()->user()->role == 'admin'
@@ -83,6 +88,8 @@ Route::middleware('auth')->group(function () {
         // Add these two lines for Edit Task:
         Route::get('/tasks/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
         Route::put('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+
+
 
 
         Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');

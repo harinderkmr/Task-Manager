@@ -213,4 +213,40 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }
 
+    public function storeComment(Request $request, Task $task)
+    {
+        $request->validate([
+            'comment' => 'required|string',
+            'attachment' => 'nullable|file|max:5120' // Max 5MB file
+        ]);
+
+        // Check if a file was uploaded, and save it to 'storage/app/public/attachments'
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')->store('attachments', 'public');
+        }
+
+        $task->comments()->create([
+            'user_id' => auth()->id(),
+            'comment' => $request->comment,
+            'attachment' => $attachmentPath, // Save the file path in the database
+            'is_team_only' => $request->has('is_team_only') ? true : false,
+        ]);
+
+        return back()->with('success', 'Comment added successfully!');
+    }
+
+    public function destroyComment(\App\Models\Comment $comment)
+    {
+        // Only allow admins OR the person who wrote the comment to delete it
+        if (auth()->user()->role !== 'admin' && auth()->id() !== $comment->user_id) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $comment->delete();
+
+        return back()->with('success', 'Comment deleted successfully!');
+    }
+
+
 }
