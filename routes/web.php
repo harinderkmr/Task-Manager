@@ -80,6 +80,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/users/create', [AuthController::class, 'createUser'])->name('admin.users.create');
         Route::post('/admin/users/store', [AuthController::class, 'storeUser'])->name('admin.users.store');
 
+        // Add these two lines for Edit Task:
+        Route::get('/tasks/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
+        Route::put('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+
+
         Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
         Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
         Route::get('/tasks/status/{status}', [TaskController::class, 'indexByStatus'])->name('tasks.status');
